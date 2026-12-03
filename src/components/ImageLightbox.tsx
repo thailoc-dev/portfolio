@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { X } from 'lucide-react';
 import { UI_COPY, type Locale } from '../data/portfolio';
 
@@ -15,13 +15,21 @@ interface ImageLightboxProps {
 }
 
 export function ImageLightbox({ image, locale, onClose }: ImageLightboxProps) {
+  const closeRef = useRef<HTMLButtonElement>(null);
+
   useEffect(() => {
     if (!image) return;
+    const focusTimer = window.setTimeout(() => {
+      closeRef.current?.focus();
+    }, 10);
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      window.clearTimeout(focusTimer);
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, [image, onClose]);
 
   if (!image) return null;
@@ -38,6 +46,7 @@ export function ImageLightbox({ image, locale, onClose }: ImageLightboxProps) {
         <div className="lightbox-bar">
           <span className="lightbox-title">{image.title}</span>
           <button
+            ref={closeRef}
             type="button"
             className="lightbox-close"
             onClick={onClose}
@@ -48,6 +57,7 @@ export function ImageLightbox({ image, locale, onClose }: ImageLightboxProps) {
           </button>
         </div>
         <img src={image.src} alt={image.alt} className="lightbox-img" />
+        {image.alt ? <div className="lightbox-caption">{image.alt}</div> : null}
       </div>
     </div>
   );

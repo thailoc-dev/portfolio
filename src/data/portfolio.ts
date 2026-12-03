@@ -42,7 +42,7 @@ export interface BoilerplateItem {
   repoUrl: string;
   language: string;
   languageColor: string;
-  stars: number;
+  stars?: number;
   summary: LocalizedText;
   stack: string[];
 }
@@ -80,20 +80,6 @@ export const PROFILE = {
     en: 'Vietnam',
     vi: 'Việt Nam',
   },
-  quickStats: [
-    {
-      value: '111+ PRs',
-      label: { en: 'Merged into t8y2/dbx (31.8k★)', vi: 'PR đã merge vào t8y2/dbx (31.8k★)' },
-    },
-    {
-      value: '49+ Tools',
-      label: { en: 'Offline dev tools shipped', vi: 'Tiện ích offline đã phát hành' },
-    },
-    {
-      value: '3 Clouds',
-      label: { en: 'AWS, Azure & GCP', vi: 'AWS, Azure & GCP' },
-    },
-  ],
 } as const;
 
 export const UI_COPY = {
@@ -165,21 +151,32 @@ export const UI_COPY = {
   },
 } as const;
 
+export type PullRequestType =
+  | 'perf'
+  | 'fix'
+  | 'feat'
+  | 'refactor'
+  | 'chore'
+  | 'docs'
+  | 'test'
+  | 'pr';
+
 export interface MergedPullRequest {
   number: number;
-  scope: string;
-  type: 'perf' | 'fix';
+  scope?: string;
+  type: PullRequestType;
   title: string;
   url: string;
+  mergedAt?: string;
 }
 
 export const OSS_CONTRIBUTION = {
+  owner: 't8y2',
+  name: 'dbx',
   repo: 't8y2/dbx',
   repoUrl: 'https://github.com/t8y2/dbx',
   liveUrl: 'https://dbxio.com',
   mergedPrsUrl: 'https://github.com/t8y2/dbx/pulls?q=is%3Apr+author%3Athailoc-dev+is%3Amerged',
-  stars: '31.8k',
-  mergedCount: '111+',
   badge: {
     en: 'Open Source Contributor',
     vi: 'Đóng góp Mã nguồn mở',
@@ -189,56 +186,27 @@ export const OSS_CONTRIBUTION = {
     en: 'Lightweight 25 MB cross-platform database client supporting 100+ databases (PostgreSQL, MySQL, MongoDB, Redis, Oracle, DuckDB, SQL Server) with built-in AI and MCP Server.',
     vi: 'Trình quản trị cơ sở dữ liệu đa nền tảng siêu nhẹ (25 MB) hỗ trợ hơn 100 hệ quản trị (PostgreSQL, MySQL, MongoDB, Redis, Oracle, DuckDB, SQL Server), tích hợp AI và MCP Server.',
   },
-  roleDetail: {
-    en: 'Authored 111+ merged PRs across MongoDB shell & BSON performance, PostgreSQL/Oracle/SQL parser reliability, SSH SRV discovery, Go driver decoders, and workbench UI.',
-    vi: 'Đóng góp hơn 111 PR đã được merge trải dài từ tối ưu hiệu năng MongoDB/BSON, sửa lỗi driver & parser PostgreSQL/Oracle/SQL, SSH SRV, Go backend tới giao diện workbench.',
+  formatRoleDetail: (count: string | null, locale: Locale) => {
+    if (!count) {
+      return locale === 'en'
+        ? 'Authored merged PRs across MongoDB shell & BSON performance, PostgreSQL/Oracle/SQL parser reliability, SSH SRV discovery, Go driver decoders, and workbench UI.'
+        : 'Đóng góp các PR đã merge trải dài từ tối ưu hiệu năng MongoDB/BSON, sửa lỗi driver & parser PostgreSQL/Oracle/SQL, SSH SRV, Go backend tới giao diện workbench.';
+    }
+    return locale === 'en'
+      ? `Authored ${count} merged PRs across MongoDB shell & BSON performance, PostgreSQL/Oracle/SQL parser reliability, SSH SRV discovery, Go driver decoders, and workbench UI.`
+      : `Đóng góp ${count} PR đã được merge trải dài từ tối ưu hiệu năng MongoDB/BSON, sửa lỗi driver & parser PostgreSQL/Oracle/SQL, SSH SRV, Go backend tới giao diện workbench.`;
   },
-  ctaAllPrs: {
-    en: 'View 111+ merged PRs',
-    vi: 'Xem 111+ PR đã merge',
+  formatCtaAllPrs: (count: string | null, locale: Locale) => {
+    if (!count) {
+      return locale === 'en' ? 'View merged PRs on GitHub' : 'Xem các PR đã merge trên GitHub';
+    }
+    return locale === 'en' ? `View ${count} merged PRs` : `Xem ${count} PR đã merge`;
   },
   recentLabel: {
-    en: 'Selected merged pull requests',
-    vi: 'Một số Pull Request tiêu biểu đã merge',
+    en: 'Latest merged pull requests',
+    vi: 'Pull Request mới nhất đã merge',
   },
   tech: ['Go', 'TypeScript', 'Rust', 'PostgreSQL', 'MongoDB', 'SQL Parsers'],
-  prs: [
-    {
-      number: 15751,
-      scope: 'mongodb',
-      type: 'perf',
-      title: 'reduce BSON copying and grid work when loading query results',
-      url: 'https://github.com/t8y2/dbx/pull/15751',
-    },
-    {
-      number: 15830,
-      scope: 'mongodb',
-      type: 'perf',
-      title: 'avoid rescanning shell queries before each regex literal',
-      url: 'https://github.com/t8y2/dbx/pull/15830',
-    },
-    {
-      number: 15295,
-      scope: 'mongodb',
-      type: 'fix',
-      title: 'preserve SRV discovery over SSH tunnels',
-      url: 'https://github.com/t8y2/dbx/pull/15295',
-    },
-    {
-      number: 14596,
-      scope: 'postgres',
-      type: 'fix',
-      title: 'use hidden tuple locator for keyless duplicate row edits',
-      url: 'https://github.com/t8y2/dbx/pull/14596',
-    },
-    {
-      number: 13666,
-      scope: 'sql',
-      type: 'fix',
-      title: 'split large PL/SQL package bodies in linear time',
-      url: 'https://github.com/t8y2/dbx/pull/13666',
-    },
-  ] as MergedPullRequest[],
 } as const;
 
 export const LEAD_PROJECT: ProjectItem = {
@@ -268,7 +236,6 @@ export const LEAD_PROJECT: ProjectItem = {
     vi: ['49 công cụ cục bộ, không gửi dữ liệu ra ngoài', 'Tự động nhận diện định dạng khi dán', 'Phát hành trên thư viện Orca'],
   },
   tech: ['JavaScript', 'Offline-first', 'DevTools', 'GitHub Actions'],
-  stars: 5,
 };
 
 export const PPTX_PROJECT: ProjectItem = {
@@ -296,7 +263,6 @@ export const PPTX_PROJECT: ProjectItem = {
     vi: ['An toàn tuyệt đối, không chạy macro', 'Thanh thumbnail & điều hướng phím tắt'],
   },
   tech: ['HTML', 'JavaScript', 'OOXML'],
-  stars: 2,
 };
 
 export const HOP_PROJECT = {
@@ -366,7 +332,6 @@ export const THEME_PROJECTS: ProjectItem[] = [
     details: { en: '', vi: '' },
     highlights: { en: [], vi: [] },
     tech: ['Rosé Pine', 'Moon', 'Dawn'],
-    stars: 1,
   },
   {
     id: 'orca-dracula-night',
@@ -387,7 +352,6 @@ export const THEME_PROJECTS: ProjectItem[] = [
     details: { en: '', vi: '' },
     highlights: { en: [], vi: [] },
     tech: ['App UI', 'Terminal', 'Syntax'],
-    stars: 1,
   },
 ];
 
@@ -398,7 +362,6 @@ export const BOILERPLATES: BoilerplateItem[] = [
     repoUrl: 'https://github.com/thailoc-dev/express-typescript-boilerplate',
     language: 'TypeScript',
     languageColor: '#3178C6',
-    stars: 2,
     summary: {
       en: 'Battle-tested Express 5 & TypeScript backend foundation with PostgreSQL, Drizzle ORM, and BullMQ background queues.',
       vi: 'Khung backend Express 5 & TypeScript chuẩn production tích hợp PostgreSQL, Drizzle ORM và hàng đợi BullMQ.',
@@ -411,7 +374,6 @@ export const BOILERPLATES: BoilerplateItem[] = [
     repoUrl: 'https://github.com/thailoc-dev/reactjs-boilerplate',
     language: 'TypeScript',
     languageColor: '#3178C6',
-    stars: 2,
     summary: {
       en: 'Production-ready React SPA boilerplate built on Vite 7, strict TypeScript 5, and 100% type-safe TanStack Router.',
       vi: 'Khung khởi tạo React SPA sẵn sàng production trên nền Vite 7, TypeScript 5 strict và TanStack Router an toàn kiểu.',
@@ -422,29 +384,29 @@ export const BOILERPLATES: BoilerplateItem[] = [
 
 export const STACK_CATEGORIES: StackCategory[] = [
   {
-    id: 'frontend',
-    label: { en: 'Frontend', vi: 'Frontend' },
-    items: [
-      { name: 'React', color: '#61DAFB' },
-      { name: 'Next.js', color: '#E8EAED' },
-      { name: 'TypeScript', color: '#3178C6' },
-      { name: 'JavaScript', color: '#F7DF1E' },
-      { name: 'HTML', color: '#E34F26' },
-      { name: 'CSS', color: '#38BDF8' },
-    ],
-  },
-  {
     id: 'backend',
     label: { en: 'Backend', vi: 'Backend' },
     items: [
       { name: 'Node.js', color: '#5FA04E' },
       { name: 'NestJS', color: '#E0234E' },
-      { name: 'Express', color: '#E8EAED' },
+      { name: 'Express', color: 'currentColor' },
       { name: 'Go', color: '#00ADD8' },
       { name: 'REST APIs', color: '#94A3B8' },
       { name: 'Webhooks', color: '#94A3B8' },
       { name: 'Background Jobs', color: '#94A3B8' },
       { name: 'Microservices', color: '#94A3B8' },
+    ],
+  },
+  {
+    id: 'frontend',
+    label: { en: 'Frontend', vi: 'Frontend' },
+    items: [
+      { name: 'React', color: '#149ECA' },
+      { name: 'Next.js', color: 'currentColor' },
+      { name: 'TypeScript', color: '#3178C6' },
+      { name: 'JavaScript', color: '#EAB308' },
+      { name: 'HTML', color: '#E34F26' },
+      { name: 'CSS', color: '#2563EB' },
     ],
   },
   {
@@ -476,15 +438,7 @@ export const STACK_CATEGORIES: StackCategory[] = [
       { name: 'Docker Compose', color: '#2496ED' },
       { name: 'Nginx', color: '#009639' },
       { name: 'Traefik', color: '#24A1C1' },
-      { name: 'Linux', color: '#FCC624' },
-    ],
-  },
-  {
-    id: 'cicd',
-    label: { en: 'CI/CD', vi: 'CI/CD' },
-    items: [
-      { name: 'GitHub Actions', color: '#2088FF' },
-      { name: 'Bitbucket Pipelines', color: '#2684FF' },
+      { name: 'Linux', color: 'currentColor' },
     ],
   },
   {
@@ -503,9 +457,17 @@ export const STACK_CATEGORIES: StackCategory[] = [
     label: { en: 'Tools', vi: 'Công cụ' },
     items: [
       { name: 'Git', color: '#F05032' },
-      { name: 'GitHub', color: '#E8EAED' },
+      { name: 'GitHub', color: 'currentColor' },
       { name: 'Bitbucket', color: '#2684FF' },
       { name: 'Testing', color: '#34D399' },
+    ],
+  },
+  {
+    id: 'cicd',
+    label: { en: 'CI/CD', vi: 'CI/CD' },
+    items: [
+      { name: 'GitHub Actions', color: '#2088FF' },
+      { name: 'Bitbucket Pipelines', color: '#2684FF' },
     ],
   },
 ];

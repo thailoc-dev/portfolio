@@ -10,6 +10,7 @@ import {
   Search,
   Sun,
   Terminal,
+  X,
 } from 'lucide-react';
 import {
   BOILERPLATES,
@@ -22,6 +23,7 @@ import {
   UI_COPY,
   type Locale,
 } from '../data/portfolio';
+import type { LiveGitHubRepo } from '../hooks/useGitHubData';
 
 export type ThemeMode = 'light' | 'dark';
 
@@ -29,6 +31,8 @@ interface CommandPaletteProps {
   open: boolean;
   locale: Locale;
   theme: ThemeMode;
+  ossSummary?: { mergedCount: string | null; stars: string | null };
+  extraRepos?: LiveGitHubRepo[];
   onClose: () => void;
   onToggleLocale: () => void;
   onToggleTheme: () => void;
@@ -48,6 +52,8 @@ export function CommandPalette({
   open,
   locale,
   theme,
+  ossSummary,
+  extraRepos,
   onClose,
   onToggleLocale,
   onToggleTheme,
@@ -56,6 +62,7 @@ export function CommandPalette({
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
 
   const items = useMemo<CommandItem[]>(() => {
     const jump = (id: string) => {
@@ -85,6 +92,14 @@ export function CommandPalette({
         run: () => jump('#work'),
       },
       {
+        id: 'nav-capabilities',
+        group: 'sections',
+        label: locale === 'en' ? 'Capabilities' : 'Chuyên môn',
+        hint: '#capabilities',
+        icon: 'hash',
+        run: () => jump('#capabilities'),
+      },
+      {
         id: 'nav-stack',
         group: 'sections',
         label: UI_COPY.nav.stack[locale],
@@ -93,10 +108,18 @@ export function CommandPalette({
         run: () => jump('#stack'),
       },
       {
+        id: 'nav-contact',
+        group: 'sections',
+        label: locale === 'en' ? 'Contact' : 'Liên hệ',
+        hint: '#contact',
+        icon: 'hash',
+        run: () => jump('#contact'),
+      },
+      {
         id: 'proj-dbx',
         group: 'projects',
-        label: `${OSS_CONTRIBUTION.repo} — 111+ merged PRs`,
-        hint: '31.8k ★',
+        label: `${OSS_CONTRIBUTION.repo} — ${ossSummary?.mergedCount ? `${ossSummary.mergedCount} merged PRs` : 'Merged PRs'}`,
+        hint: ossSummary?.stars ? `${ossSummary.stars} ★` : 'GitHub',
         icon: 'pr',
         run: () => openExternal(OSS_CONTRIBUTION.mergedPrsUrl),
       },
@@ -124,6 +147,14 @@ export function CommandPalette({
         icon: 'cli',
         run: () => openExternal(HOP_PROJECT.repoUrl),
       },
+      ...(extraRepos ?? []).map((repo) => ({
+        id: `proj-extra-${repo.name}`,
+        group: 'projects' as const,
+        label: repo.name,
+        hint: repo.language ?? 'GitHub',
+        icon: 'repo' as const,
+        run: () => openExternal(repo.htmlUrl),
+      })),
       ...THEME_PROJECTS.map((t) => ({
         id: `proj-${t.id}`,
         group: 'projects' as const,
@@ -189,7 +220,7 @@ export function CommandPalette({
         run: () => openExternal(PROFILE.githubUrl),
       },
     ];
-  }, [locale, theme, onClose, onCopyHandle, onToggleLocale, onToggleTheme]);
+  }, [locale, theme, ossSummary, extraRepos, onClose, onCopyHandle, onToggleLocale, onToggleTheme]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -210,6 +241,14 @@ export function CommandPalette({
   useEffect(() => {
     setActiveIndex(0);
   }, [query]);
+
+  useEffect(() => {
+    if (!open) return;
+    const activeEl = listRef.current?.querySelector('.cmd-item-active');
+    if (activeEl instanceof HTMLElement) {
+      activeEl.scrollIntoView({ block: 'nearest' });
+    }
+  }, [activeIndex, open]);
 
   useEffect(() => {
     if (!open) return;
@@ -261,7 +300,7 @@ export function CommandPalette({
 
   return (
     <div
-      className="modal-backdrop"
+      className="modal-backdrop modal-backdrop-cmd"
       role="dialog"
       aria-modal="true"
       aria-label="Command palette"
@@ -279,10 +318,18 @@ export function CommandPalette({
             placeholder={UI_COPY.cmd.placeholder[locale]}
             aria-label={UI_COPY.cmd.placeholder[locale]}
           />
-          <kbd className="kbd">ESC</kbd>
+          <button
+            type="button"
+            className="cmd-close"
+            onClick={onClose}
+            aria-label={UI_COPY.work.close[locale]}
+          >
+            <kbd className="kbd cmd-esc-kbd">ESC</kbd>
+            <X size={16} className="cmd-close-icon" />
+          </button>
         </div>
 
-        <div className="cmd-list" role="listbox">
+        <div ref={listRef} className="cmd-list" role="listbox">
           {filtered.length === 0 ? (
             <div className="cmd-empty">{UI_COPY.cmd.empty[locale]}</div>
           ) : (
